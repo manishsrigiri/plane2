@@ -1,5 +1,6 @@
 import useSWR from 'swr';
-import epicService, { Epic } from '../services/epic.service';
+import epicService from '../services/epic.service';
+import type { Epic } from '../services/epic.service';
 
 export const useEpics = (workspaceSlug?: string, projectId?: string) => {
   const { data, error, isLoading, mutate } = useSWR<Epic[]>(

@@ -9,7 +9,7 @@ import { FileText, FolderPlus, Layers, SquarePlus } from "lucide-react";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { ContrastIcon, DiceIcon, LayersIcon } from "@plane/propel/icons";
 // components
-import { EUserProjectRoles } from "@plane/types";
+import { EIssuesStoreType, EUserProjectRoles } from "@plane/types";
 import type { TPowerKCommandConfig, TPowerKContext } from "@/components/power-k/core/types";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -19,6 +19,7 @@ import { useInstance } from "@/hooks/store/use-instance";
 
 export type TPowerKCreationCommandKeys =
   | "create_work_item"
+  | "create_epic"
   | "create_page"
   | "create_view"
   | "create_cycle"
@@ -72,6 +73,18 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
       icon: LayersIcon,
       keySequence: "ni",
       action: () => toggleCreateIssueModal(true),
+      isEnabled: () => Boolean(canCreateWorkItem),
+      isVisible: () => Boolean(canCreateWorkItem),
+      closeOnSelect: true,
+    },
+    create_epic: {
+      id: "create_epic",
+      type: "action",
+      group: "create",
+      i18n_title: "power_k.creation_actions.create_epic",
+      icon: LayersIcon,
+      keySequence: "ne",
+      action: () => toggleCreateIssueModal(true, EIssuesStoreType.EPIC),
       isEnabled: () => Boolean(canCreateWorkItem),
       isVisible: () => Boolean(canCreateWorkItem),
       closeOnSelect: true,

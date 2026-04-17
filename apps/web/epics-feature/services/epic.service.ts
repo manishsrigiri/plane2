@@ -21,9 +21,43 @@ export interface EpicIssue {
   };
 }
 
+type EpicIssuesApiResponse =
+  | EpicIssue[]
+  | {
+      results?: EpicIssue[];
+      sub_issues?: Array<{
+        id: string;
+        sequence_id: number;
+        project_id: string;
+        name?: string;
+      }>;
+    };
+
 export class EpicService extends APIService {
   constructor() {
     super(API_BASE_URL);
+  }
+
+  private normalizeEpicIssues(epicId: string, data: EpicIssuesApiResponse | undefined): EpicIssue[] {
+    if (!data) return [];
+
+    const issues = Array.isArray(data) ? data : data.results || data.sub_issues || [];
+
+    return issues.map((item: any) => {
+      if (item?.issue_detail) return item as EpicIssue;
+
+      return {
+        id: item.id,
+        epic: epicId,
+        issue: item.id,
+        issue_detail: {
+          id: item.id,
+          sequence_id: item.sequence_id,
+          project_id: item.project_id,
+          name: item.name,
+        },
+      };
+    });
   }
 
   async getEpics(workspaceSlug: string, projectId: string): Promise<Epic[]> {
@@ -44,17 +78,20 @@ export class EpicService extends APIService {
 
   async getEpicIssues(workspaceSlug: string, projectId: string, epicId: string): Promise<EpicIssue[]> {
     return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/epics/${epicId}/issues/`)
-      .then((response) => response?.data)
+      .then((response) => this.normalizeEpicIssues(epicId, response?.data))
       .catch((error) => {
         throw error?.response?.data;
       });
   }
 
   async addIssueToEpic(workspaceSlug: string, projectId: string, epicId: string, issueId: string): Promise<EpicIssue> {
-    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/epics/${epicId}/add-issue/`, {
-      issue_id: issueId,
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/epics/${epicId}/issues/`, {
+      sub_issue_ids: [issueId],
     })
-      .then((response) => response?.data)
+      .then((response) => {
+        const issues = this.normalizeEpicIssues(epicId, response?.data);
+        return issues[0];
+      })
       .catch((error) => {
         throw error?.response?.data;
       });

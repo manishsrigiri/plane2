@@ -15,6 +15,7 @@ import { WorkItemFiltersRow } from "@/components/work-item-filters/filters-row";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useUserPermissions } from "@/hooks/store/user";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
+import { WorkItemLevelModals } from "@/plane-web/components/command-palette/modals/work-item-level";
 import { IssuePeekOverview } from "../../peek-overview";
 import { BaseCalendarRoot } from "../calendar/base-calendar-root";
 import { BaseGanttRoot } from "../gantt";
@@ -131,6 +132,7 @@ export const ProjectEpicLayoutRoot = observer(function ProjectEpicLayoutRoot() {
           </div>
         )}
       </ProjectLevelWorkItemFiltersHOC>
+      <WorkItemLevelModals workItemIdentifier={undefined} />
     </IssuesStoreContext.Provider>
   );
 });

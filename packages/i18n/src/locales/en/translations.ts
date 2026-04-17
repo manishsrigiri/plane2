@@ -2624,6 +2624,7 @@ export default {
     },
     creation_actions: {
       create_work_item: "New work item",
+      create_epic: "New epic",
       create_page: "New page",
       create_view: "New view",
       create_cycle: "New cycle",

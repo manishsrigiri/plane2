@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "plane.api",
     "plane.authentication",
     "plane.epics",
+    "plane.issues",
     # Third-party things
     "rest_framework",
     "corsheaders",

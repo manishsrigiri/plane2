@@ -24,6 +24,7 @@ export interface EpicModalProps {
     loading: string;
   };
   isProjectSelectionDisabled?: boolean;
+  allowedProjectIds?: string[];
 }
 
 export const CreateUpdateEpicModal = observer(function CreateUpdateEpicModal(props: EpicModalProps) {
@@ -32,7 +33,7 @@ export const CreateUpdateEpicModal = observer(function CreateUpdateEpicModal(pro
   if (!props.isOpen) return null;
 
   return (
-    <IssueModalProvider dataForPreload={props.data}>
+    <IssueModalProvider dataForPreload={props.data} allowedProjectIds={props.allowedProjectIds}>
       <CreateUpdateIssueModalBase
         {...props}
         storeType={EIssuesStoreType.EPIC}

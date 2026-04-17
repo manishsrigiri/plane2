@@ -414,6 +414,24 @@ class IssueViewSet(BaseViewSet):
         if serializer.is_valid():
             serializer.save()
 
+            # Handle epic linking if epic_id is provided
+            epic_id = request.data.get("epic_id")
+            if epic_id:
+                try:
+                    from plane.epics.models import EpicIssue
+                    issue_id = serializer.data.get("id")
+                    EpicIssue.objects.create(
+                        epic_id=epic_id,
+                        issue_id=issue_id,
+                        project_id=project_id,
+                        workspace_id=project.workspace_id,
+                    )
+                except Exception as e:
+                    # Log the error but don't fail the issue creation
+                    import logging
+                    logger = logging.getLogger(__name__)
+                    logger.error(f"Error linking issue to epic: {str(e)}")
+
             # Track the issue
             issue_activity.delay(
                 type="issue.activity.created",

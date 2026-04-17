@@ -45,11 +45,11 @@ urlpatterns = [
         EpicIssueListEndpoint.as_view(),
         name="project-epic-list",
     ),
-    path(
-        "workspaces/<str:slug>/projects/<uuid:project_id>/epics/",
-        EpicViewSet.as_view({"get": "list", "post": "create"}),
-        name="project-epic",
-    ),
+    # path(
+    #     "workspaces/<str:slug>/projects/<uuid:project_id>/epics/",
+    #     EpicViewSet.as_view({"get": "list", "post": "create"}),
+    #     name="project-epic",
+    # ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/epics-detail/",
         EpicIssueDetailEndpoint.as_view(),

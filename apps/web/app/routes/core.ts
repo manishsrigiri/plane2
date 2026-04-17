@@ -113,10 +113,6 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(projects)/workspace-views/[globalViewId]/page.tsx"
           ),
         ]),
-        
-        // Epics dashboard
-        route(":workspaceSlug/epics", "./routes/epics.tsx"),
-
         // Archived Projects
 
         layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/archives/layout.tsx", [

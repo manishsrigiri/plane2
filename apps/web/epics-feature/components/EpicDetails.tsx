@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useEpicIssues } from '../hooks/useEpicIssues';
-import epicService, { Epic } from '../services/epic.service';
+import epicService from '../services/epic.service';
+import type { Epic } from '../services/epic.service';
 
 interface EpicDetailsProps {
   workspaceSlug: string;

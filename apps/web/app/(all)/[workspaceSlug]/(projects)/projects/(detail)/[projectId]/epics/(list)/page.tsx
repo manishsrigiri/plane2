@@ -1,51 +1,32 @@
-import React from "react";
-import { EpicList } from "../../../../../../../../../epics-feature/components/EpicList";
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
+import { PageHead } from "@/components/core/page-title";
+import { ProjectEpicLayoutRoot } from "@/components/issues/issue-layouts/roots/project-epic-layout-root";
+import { useProject } from "@/hooks/store/use-project";
 import type { Route } from "./+types/page";
 
-class DebugErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean, error: Error | null }> {
-  constructor(props: any) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
+function ProjectEpicsPage({ params }: Route.ComponentProps) {
+  const { projectId } = params;
+  const { t } = useTranslation();
+  const { getProjectById } = useProject();
 
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div style={{ padding: '2rem', background: '#ffebee', color: '#c62828', fontFamily: 'monospace' }}>
-          <h2>Unhandled Component Crash:</h2>
-          <p><strong>{this.state.error?.name || 'Error'}: {this.state.error?.message || String(this.state.error)}</strong></p>
-          <pre style={{ whiteSpace: 'pre-wrap', fontSize: '11px', marginTop: '1rem' }}>
-            {this.state.error?.stack}
-          </pre>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
-
-export default function ProjectEpicsPage({ params }: Route.ComponentProps) {
-  const { workspaceSlug, projectId } = params;
-
-  if (!workspaceSlug || !projectId) return null;
+  const project = getProjectById(projectId);
+  const pageTitle = project?.name ? `${project.name} - ${t("epic.label", { count: 2 })}` : undefined;
 
   return (
-    <DebugErrorBoundary>
-      <div className="h-full w-full overflow-y-auto p-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-gray-900">Epics</h1>
-            <p className="text-sm text-gray-500 mt-1">
-              Manage epics and their linked tasks for this project.
-            </p>
-          </div>
-          <EpicList workspaceSlug={workspaceSlug} projectId={projectId} />
-        </div>
+    <>
+      <PageHead title={pageTitle} />
+      <div className="h-full w-full">
+        <ProjectEpicLayoutRoot />
       </div>
-    </DebugErrorBoundary>
+    </>
   );
 }
+
+export default observer(ProjectEpicsPage);

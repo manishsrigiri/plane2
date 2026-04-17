@@ -56,7 +56,7 @@ export const WorkItemLevelModals = observer(function WorkItemLevelModals(props: 
   const { fetchSubIssues: fetchSubWorkItems } = useIssueDetail();
   const { fetchSubIssues: fetchEpicSubWorkItems } = useIssueDetail(EIssueServiceType.EPICS);
 
-  const handleDeleteIssue = async (workspaceSlug: string, projectId: string, issueId: string) => {
+  const handleDeleteIssue = async (projectId: string, issueId: string) => {
     try {
       const isEpic = workItemDetails?.is_epic;
       const deleteAction = isEpic ? removeEpic : removeWorkItem;
@@ -95,7 +95,7 @@ export const WorkItemLevelModals = observer(function WorkItemLevelModals(props: 
       <CreateUpdateEpicModal
         isOpen={isCreateIssueModalOpen && createIssueStoreType === EIssuesStoreType.EPIC}
         onClose={() => toggleCreateIssueModal(false)}
-        data={getCreateIssueModalData()}
+        allowedProjectIds={createWorkItemAllowedProjectIds}
       />
       {workspaceSlug && workItemId && workItemDetails && workItemDetails.project_id && (
         <DeleteIssueModal
@@ -103,7 +103,7 @@ export const WorkItemLevelModals = observer(function WorkItemLevelModals(props: 
           isOpen={isDeleteIssueModalOpen}
           data={workItemDetails}
           onSubmit={() =>
-            handleDeleteIssue(workspaceSlug.toString(), workItemDetails.project_id!, workItemId?.toString())
+            handleDeleteIssue(workItemDetails.project_id!, workItemId?.toString())
           }
           isEpic={workItemDetails?.is_epic}
         />

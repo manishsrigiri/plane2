@@ -17,7 +17,10 @@ class EpicAPITestCase(APITestCase):
             password="password",
         )
         self.workspace = Workspace.objects.create(name="Test Workspace", slug="test", owner=self.user)
+        from plane.db.models import WorkspaceMember, ProjectMember
+        WorkspaceMember.objects.create(workspace=self.workspace, member=self.user, role=20)
         self.project = Project.objects.create(name="Test Project", identifier="TEST", workspace=self.workspace, project_lead=self.user)
+        ProjectMember.objects.create(project=self.project, member=self.user, role=20)
         self.client.force_authenticate(user=self.user)
         
         # We need to set the workspace and project in the request context for BaseViewSet
@@ -40,19 +43,19 @@ class EpicAPITestCase(APITestCase):
         data = {
             "title": "New Epic",
             "description": "Another test",
-            "status": Epic.Status.IN_PROGRESS,
+            "status": ProjectEpic.Status.IN_PROGRESS,
         }
         response = self.client.post(self.list_url, data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(Epic.objects.count(), 2)
-        self.assertEqual(Epic.objects.get(id=response.data["id"]).title, "New Epic")
+        self.assertEqual(ProjectEpic.objects.count(), 2)
+        self.assertEqual(ProjectEpic.objects.get(id=response.data["id"]).title, "New Epic")
 
     def test_get_epics(self):
         response = self.client.get(self.list_url, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(self._response_items(response)["results"]), 1)
+        self.assertEqual(len(self._response_items(response)), 1)
 
     def test_update_epic(self):
         url = reverse("epic-detail", kwargs={"slug": self.workspace.slug, "project_id": self.project.id, "pk": self.epic.id})
@@ -60,14 +63,14 @@ class EpicAPITestCase(APITestCase):
         response = self.client.patch(url, data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(Epic.objects.get(id=self.epic.id).title, "Updated Title")
+        self.assertEqual(ProjectEpic.objects.get(id=self.epic.id).title, "Updated Title")
 
     def test_delete_epic(self):
         url = reverse("epic-detail", kwargs={"slug": self.workspace.slug, "project_id": self.project.id, "pk": self.epic.id})
         response = self.client.delete(url)
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertEqual(Epic.objects.count(), 0)
+        self.assertEqual(ProjectEpic.objects.count(), 0)
 
     def test_add_issue_to_epic(self):
         issue = Issue.objects.create(name="Test Issue", project=self.project, workspace=self.workspace)
@@ -88,4 +91,4 @@ class EpicAPITestCase(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]["issue_detail"]["id"], str(issue.id))
+        self.assertEqual(str(response.data[0]["issue_detail"]["id"]), str(issue.id))
