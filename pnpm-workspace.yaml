@@ -22,7 +22,7 @@ catalog:
   axios: 1.13.5
   express: 4.22.0
   lodash-es: 4.17.23
-  lucide-react: 0.469.0
+  lucide-react: 1.8.0
   mobx-react: 9.1.1
   mobx-utils: 6.0.8
   mobx: 6.12.0
