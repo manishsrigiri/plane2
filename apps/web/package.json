@@ -36,7 +36,7 @@
     "@plane/ui": "workspace:*",
     "@plane/utils": "workspace:*",
     "@popperjs/core": "^2.11.8",
-    "@react-pdf/renderer": "^3.4.5",
+    "@react-pdf/renderer": "^4.5.1",
     "@react-router/node": "catalog:",
     "@tanstack/react-table": "^8.21.3",
     "axios": "catalog:",
